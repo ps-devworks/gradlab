@@ -9,13 +9,14 @@ A Streamlit app on top lets you:
 - **Optimizer race:** SGD, Momentum, RMSprop and Adam start from the same point on four loss landscapes, and you watch their paths.
 - **Under the hood:** type numbers into an expression and see its computation graph, with every value and gradient. Each gradient is checked against finite differences.
 
-The app has a custom dark design written in plain CSS, with no JavaScript:
-- an animated network in the hero, with signals pulsing forward
-- a slowly drifting background glow
-- glass-style stat cards with progress bars
-- glowing gradient buttons and pill tabs
-- sections that slide in as they appear
-- a live "training" indicator while the network learns
+The app has its own light "lab notebook" design: paper-white background, ink text, serif headings, and coral and teal accents. Its effects:
+- **Interactive hero:** a live topographic map of a loss landscape, drawn on a canvas with marching-squares contour lines. SGD, Momentum, RMSprop and Adam roll downhill as glowing particles with trails. Moving the pointer drags a valley, and clicking drops new optimizers.
+- **Count-up statistics.**
+- **A Train button with a slowly rotating gradient ring** (an animated CSS `@property`).
+- **Headings that get a highlighter-pen sweep.**
+- **Cards that lift and tilt on hover.**
+- **A shimmering "training" badge.**
+- **Sections that blur-and-rise into view.**
 
 All of it switches off for anyone whose device is set to reduce motion.
 

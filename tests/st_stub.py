@@ -105,6 +105,21 @@ module.__getattr__ = lambda name: getattr(_api, name)
 module.session_state = _api.session_state
 
 
+components_pkg = types.ModuleType("streamlit.components")
+components_v1 = types.ModuleType("streamlit.components.v1")
+
+
+def _component_html(body, height=None, **k):
+    CALLS.append(("components.html", (body,), {"height": height}))
+
+
+components_v1.html = _component_html
+components_pkg.v1 = components_v1
+module.components = components_pkg
+
+
 def install():
     sys.modules["streamlit"] = module
+    sys.modules["streamlit.components"] = components_pkg
+    sys.modules["streamlit.components.v1"] = components_v1
     return module

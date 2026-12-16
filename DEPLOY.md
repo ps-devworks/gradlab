@@ -18,6 +18,6 @@ Streamlit Community Cloud runs Streamlit apps straight from a GitHub repo for fr
 ## Good to know
 
 - **Sleeping.** Free apps go to sleep after a while without visitors. The next visitor sees a "wake up" button, and the app is back in under a minute.
-- **The theme** (dark, violet accent) comes from `.streamlit/config.toml` and is applied automatically.
+- **The theme** (light, ink on paper) comes from `.streamlit/config.toml` and is applied automatically.
 - **If the build fails**, the log is on the app's page under **Manage app**. Copy the red error lines into Claude Code and ask it to fix them.
 - **Your resume link** is the `.streamlit.app` URL. Put it in the repo's **About** box on GitHub too, so visitors can find the live app.

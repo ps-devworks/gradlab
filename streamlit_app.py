@@ -7,6 +7,7 @@ import time
 import matplotlib.pyplot as plt
 import numpy as np
 import streamlit as st
+import streamlit.components.v1 as components
 
 from gradlab import Tensor
 from gradlab import ui, viz
@@ -41,15 +42,16 @@ def html(s):
     st.markdown(s, unsafe_allow_html=True)
 
 
-html(ui.hero([("27", "ops verified"), ("96.5%", "on real digits"), ("~890/s", "epochs, live"), ("0", "DL libraries")]))
+components.html(ui.hero_html([(27, "ops verified", 0, "", ""), (96.5, "on real digits", 1, "", "%"),
+                               (890, "epochs / sec", 0, "~", ""), (0, "DL libraries", 0, "", "")]), height=440)
 
-tab_play, tab_digits, tab_race, tab_hood = st.tabs(["Playground", "Handwritten digits", "Optimizer race", "Under the hood"])
+tab_play, tab_digits, tab_race, tab_hood = st.tabs(["Playground", "Digits", "Optimizer race", "Under the hood"])
 
 # ======================================================================== playground
 with tab_play:
-    html(ui.section("Playground", "Teach a network to draw a boundary",
+    html(ui.section("01 · Playground", "Teach a network to draw a boundary", accent="draw a boundary", text=
                     "Pick a shape, design the network and train it. The background shows what the network believes "
-                    "at every point; the white line is where it is unsure. Held-out points it never trains on keep it honest."))
+                    "at every point; the dark line is where it is unsure. Held-out points it never trains on keep it honest."))
     left, right = st.columns([1, 2.3], gap="large")
     with left:
         st.subheader("Data")
@@ -144,7 +146,7 @@ with tab_play:
                     if fig:
                         st.pyplot(fig, clear_figure=True)
                         plt.close(fig)
-                    st.caption("Each square is one neuron's output over the same input plane (orange = negative, blue = positive). "
+                    st.caption("Each square is one neuron's output over the same input plane (coral = negative, teal = positive). "
                                "Early neurons draw straight lines; later layers combine them into curves.")
             with st.expander("Architecture", expanded=False):
                 st.code(repr(tr.model), language="text")
@@ -152,7 +154,7 @@ with tab_play:
 # ======================================================================== digits
 with tab_digits:
     Xtr_d, ytr_d, Xte_d, yte_d = digits()
-    html(ui.section("Real data", "Read handwritten digits",
+    html(ui.section("02 · Real data", "Read handwritten digits", accent="handwritten", text=
                     f"{len(Xtr_d) + len(Xte_d):,} digits written by real people, 8×8 pixels each (UCI repository). "
                     f"The network learns from {len(Xtr_d)} and is tested on {len(Xte_d)} it has never seen."))
     left, right = st.columns([1, 2.3], gap="large")
@@ -207,25 +209,25 @@ with tab_digits:
                 wrong = np.flatnonzero(pred != yte_d)[:20]
                 if len(wrong):
                     st.markdown("**Some mistakes**: true → predicted")
-                    st.pyplot(viz.digit_row(Xte_d[wrong], [f"{yte_d[i]}→{pred[i]}" for i in wrong], ["#f87171"] * len(wrong), cols=8, fontsize=11),
+                    st.pyplot(viz.digit_row(Xte_d[wrong], [f"{yte_d[i]}→{pred[i]}" for i in wrong], ["#c2410c"] * len(wrong), cols=8, fontsize=11),
                               clear_figure=True)
             st.markdown("**Try one**")
             k1, k2 = st.columns([1, 2.2])
             idx = k1.slider("Test image", 0, len(Xte_d) - 1, 7, key="d_idx")
             k1.pyplot(viz.digit_row(Xte_d[idx:idx + 1], [f"true: {yte_d[idx]}"], cols=1), clear_figure=True)
             probs = dtr.proba(Xte_d[idx:idx + 1])[0]
-            k2.bar_chart({"probability": {str(i): float(p) for i, p in enumerate(probs)}}, height=240)
+            k2.bar_chart({"probability": {str(i): float(p) for i, p in enumerate(probs)}}, height=240, color=viz.C1)
             k2.caption(f"The network says **{int(probs.argmax())}** with {probs.max() * 100:.1f}% confidence.")
             if dh:
                 with st.expander("What the first layer looks for"):
                     st.pyplot(viz.weight_images(dtr.model.linears()[0].W.data), clear_figure=True)
                     st.caption("Each square shows one hidden neuron's 64 input weights laid out as an 8×8 image: "
-                               "blue pixels push the neuron on, orange pixels push it off.")
+                               "teal pixels push the neuron on, coral pixels push it off.")
     plt.close("all")
 
 # ======================================================================== optimizer race
 with tab_race:
-    html(ui.section("Optimizers", "Four ways down a hill",
+    html(ui.section("03 · Optimizers", "Four ways down a hill", accent="down a hill", text=
                     "Training is a search for the lowest point of a loss surface. Start four optimizers at the same spot "
                     "and compare the paths they take."))
     left, right = st.columns([1, 2.3], gap="large")
@@ -253,7 +255,7 @@ autograd engine.</p>""", unsafe_allow_html=True)
 
 # ======================================================================== under the hood
 with tab_hood:
-    html(ui.section("Under the hood", "Watch the chain rule work",
+    html(ui.section("04 · Under the hood", "Watch the chain rule work", accent="chain rule", text=
                     "Every model in this app is trained by the same few hundred lines of autodiff. Here it runs on a "
                     "single expression, so you can see every value and every gradient."))
     left, right = st.columns([1, 2.3], gap="large")

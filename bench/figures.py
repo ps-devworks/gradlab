@@ -23,11 +23,11 @@ for ax, ds in zip(axes.ravel(), DATASETS):
     tr.fit(300, record_every=300)
     gx, gy, P = viz.grid_points(2.4, 160)
     prob = tr.proba(featurize(P, F)).reshape(gx.shape)
-    ax.contourf(gx, gy, prob, levels=np.linspace(0, 1, 21), cmap=viz.CMAP, alpha=0.9)
-    ax.contour(gx, gy, prob, levels=[0.5], colors=[viz.WHITE], linewidths=1.2)
-    for c, col in ((0, viz.C0), (1, viz.C1)):
+    ax.contourf(gx, gy, prob, levels=np.linspace(0, 1, 21), cmap=viz.CMAP)
+    ax.contour(gx, gy, prob, levels=[0.5], colors=[viz.INK], linewidths=1.4)
+    for c, col in ((0, viz.DOT[0]), (1, viz.DOT[1])):
         m = ytr == c
-        ax.scatter(Xtr[m, 0], Xtr[m, 1], s=11, c=col, edgecolors="#f4f4f5", linewidths=0.4)
+        ax.scatter(Xtr[m, 0], Xtr[m, 1], s=11, c=col, edgecolors="#fffdf9", linewidths=0.5)
     ax.set_xlim(-2.4, 2.4)
     ax.set_ylim(-2.4, 2.4)
     ax.set_title(f"{ds} · test accuracy {tr.history.test_acc[-1] * 100:.1f}%", loc="left", fontsize=10)

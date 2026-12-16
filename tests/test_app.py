@@ -23,7 +23,9 @@ def run(press=(), values=None):
 def test_first_load():
     st_stub.module.session_state.clear()
     calls = run()
-    assert calls.count("pyplot") >= 3 and "graphviz_chart" in calls and "dataframe" in calls
+    assert calls.count("pyplot") >= 3 and "graphviz_chart" in calls
+    hero = next(c for c in st_stub.CALLS if c[0] == "components.html")[1][0]
+    assert 'data-count="96.5"' in hero and "__STATS__" not in hero and "<canvas" in hero
 
 
 @pytest.mark.parametrize("ds", ["Moons", "Circles", "Spiral", "XOR", "Blobs", "Checkerboard"])
