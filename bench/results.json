@@ -1,0 +1,102 @@
+{
+  "gradcheck": {
+    "ops": 27,
+    "max_relative_error": 7.260852789674194e-08,
+    "per_op": {
+      "add (broadcast row)": 1.9028304995806814e-09,
+      "add (broadcast 1-D)": 1.2735312779098541e-09,
+      "sub (scalar left)": 2.756856789709503e-08,
+      "mul (broadcast col)": 2.384679243950086e-10,
+      "div": 4.0571486861359144e-10,
+      "rdiv": 3.44394533145832e-10,
+      "pow": 2.3633124444217795e-09,
+      "neg": 8.531133343813784e-11,
+      "matmul": 6.907853683227856e-10,
+      "sum axis": 1.583092241321371e-10,
+      "sum keepdims": 3.054452496944619e-10,
+      "mean": 1.2579131340602084e-10,
+      "reshape + T": 3.7891723109819505e-09,
+      "exp": 3.752461665487824e-10,
+      "log": 4.2870790609937264e-11,
+      "sin": 5.163177216531535e-11,
+      "tanh": 2.2731902321050067e-10,
+      "sigmoid": 7.260852789674194e-08,
+      "relu": 3.737665848603427e-12,
+      "leaky relu": 4.345761243128431e-09,
+      "gelu": 2.2878131114291164e-09,
+      "log_softmax": 5.9548872655660285e-09,
+      "reused node": 3.837065443786332e-09,
+      "diamond graph": 8.035712680604308e-09,
+      "cross entropy": 1.5184385982633508e-09,
+      "bce with logits": 1.1286665788985858e-08,
+      "mse": 7.61237134780152e-11
+    }
+  },
+  "speed": {
+    "epochs_per_s": 886,
+    "steps_per_s": 7973,
+    "setup": "280 training points, 8-8 tanh, batch 32"
+  },
+  "toy_2d": {
+    "setup": "400 points, noise 0.15, 30% test, MLP 12-12 tanh, Adam lr 0.03, batch 32, 300 epochs, mean of 5 seeds",
+    "results": {
+      "Moons": {
+        "gradlab_test_acc": 0.995,
+        "sklearn_test_acc": 0.995,
+        "gradlab_s": 0.35,
+        "sklearn_s": 0.42
+      },
+      "Circles": {
+        "gradlab_test_acc": 0.99,
+        "sklearn_test_acc": 0.9933,
+        "gradlab_s": 0.35,
+        "sklearn_s": 0.41
+      },
+      "Spiral": {
+        "gradlab_test_acc": 0.9917,
+        "sklearn_test_acc": 0.9933,
+        "gradlab_s": 0.35,
+        "sklearn_s": 0.4
+      },
+      "XOR": {
+        "gradlab_test_acc": 0.9733,
+        "sklearn_test_acc": 0.9767,
+        "gradlab_s": 0.35,
+        "sklearn_s": 0.44
+      },
+      "Blobs": {
+        "gradlab_test_acc": 0.945,
+        "sklearn_test_acc": 0.9433,
+        "gradlab_s": 0.36,
+        "sklearn_s": 0.44
+      },
+      "Checkerboard": {
+        "gradlab_test_acc": 0.8383,
+        "sklearn_test_acc": 0.8483,
+        "gradlab_s": 0.35,
+        "sklearn_s": 0.42
+      }
+    }
+  },
+  "digits": {
+    "setup": "1,797 8x8 digits, stratified 75/25 split, mean of 5 seeds",
+    "results": {
+      "GradLab MLP 64 (ReLU, Adam, 30 epochs)": {
+        "test_acc": 0.9653,
+        "seconds": 0.21
+      },
+      "scikit-learn MLPClassifier 64 (same settings)": {
+        "test_acc": 0.9644,
+        "seconds": 0.14
+      },
+      "GradLab softmax regression (no hidden layer)": {
+        "test_acc": 0.9476,
+        "seconds": 0.09
+      },
+      "scikit-learn LogisticRegression": {
+        "test_acc": 0.96,
+        "seconds": 0.05
+      }
+    }
+  }
+}
