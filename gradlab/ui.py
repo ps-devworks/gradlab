@@ -116,6 +116,7 @@ background:linear-gradient(90deg,rgba(139,92,246,.22),rgba(56,189,248,.14),rgba(
 .gl-foot{margin-top:3rem;padding:1.4rem 0 .4rem;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:.6rem;color:#71717a;font-size:.85rem}
 .gl-foot a{color:#c4b5fd;text-decoration:none}.gl-foot a:hover{color:#fff}
 @media (max-width:900px){.gl-hero{grid-template-columns:1fr}.gl-stats{grid-template-columns:repeat(2,1fr)}.gl-net{max-width:420px}}
+@media (max-width:640px){.gl-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}.gl-card .v{font-size:1.3rem;white-space:nowrap}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* newer Streamlit keeps the chosen options on one line and hides the rest: let them wrap */
 [data-testid="stMultiSelectTagsContainer"] { flex-wrap: wrap !important; height: auto !important; overflow: visible !important; mask-image: none !important; }
