@@ -9,6 +9,16 @@ A Streamlit app on top lets you:
 - **Optimizer race:** SGD, Momentum, RMSprop and Adam start from the same point on four loss landscapes, and you watch their paths.
 - **Under the hood:** type numbers into an expression and see its computation graph, with every value and gradient. Each gradient is checked against finite differences.
 
+The app has a custom dark design written in plain CSS, with no JavaScript:
+- an animated network in the hero, with signals pulsing forward
+- a slowly drifting background glow
+- glass-style stat cards with progress bars
+- glowing gradient buttons and pill tabs
+- sections that slide in as they appear
+- a live "training" indicator while the network learns
+
+All of it switches off for anyone whose device is set to reduce motion.
+
 ![Decision boundaries learned on six datasets](docs/datasets.png)
 
 ## Measured results

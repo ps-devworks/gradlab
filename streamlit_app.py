@@ -9,29 +9,13 @@ import numpy as np
 import streamlit as st
 
 from gradlab import Tensor
-from gradlab import viz
+from gradlab import ui, viz
 from gradlab.data import DATASETS, FEATURES, featurize, load_digits, make_dataset, split
 from gradlab.train import LANDSCAPES, Config, Trainer, confusion_matrix, race
 
 st.set_page_config(page_title="GradLab: neural nets from scratch", page_icon="◆", layout="wide")
 
-st.markdown("""
-<style>
-.block-container { padding-top: 2.2rem; max-width: 1240px; }
-h1, h2, h3 { letter-spacing: -0.02em; }
-[data-testid="stMetricValue"] { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.45rem; }
-[data-testid="stMetricLabel"] p { text-transform: uppercase; letter-spacing: .08em; font-size: .72rem; color: #a1a1aa; }
-div[data-testid="stTabs"] button p { font-size: .95rem; }
-.gl-sub { color: #a1a1aa; font-size: 1.02rem; margin-top: -.6rem; }
-.gl-note { color: #8b8b95; font-size: .86rem; }
-/* newer Streamlit keeps the chosen options on one line and hides the rest: let them wrap */
-[data-testid="stMultiSelectTagsContainer"] { flex-wrap: wrap !important; height: auto !important; overflow: visible !important; mask-image: none !important; }
-[data-testid="stMultiSelect"] div:has([data-testid="stMultiSelectTagsContainer"]) { height: auto !important; max-height: none !important; }
-@keyframes gl-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-.block-container > div { animation: gl-up .6s cubic-bezier(.16,1,.3,1) both; }
-@media (prefers-reduced-motion: reduce) { .block-container > div { animation: none; } }
-</style>
-""", unsafe_allow_html=True)
+st.markdown(ui.CSS, unsafe_allow_html=True)
 
 LRS = [0.0003, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1.0]
 L2S = [0.0, 0.0001, 0.001, 0.01, 0.03, 0.1]
@@ -53,14 +37,19 @@ def digits():
     return load_digits()
 
 
-st.title("◆ GradLab")
-st.markdown('<p class="gl-sub">Neural networks trained live in your browser, on an automatic-differentiation engine '
-            'written from scratch in NumPy. No PyTorch, no TensorFlow.</p>', unsafe_allow_html=True)
+def html(s):
+    st.markdown(s, unsafe_allow_html=True)
+
+
+html(ui.hero([("27", "ops verified"), ("96.5%", "on real digits"), ("~890/s", "epochs, live"), ("0", "DL libraries")]))
 
 tab_play, tab_digits, tab_race, tab_hood = st.tabs(["Playground", "Handwritten digits", "Optimizer race", "Under the hood"])
 
 # ======================================================================== playground
 with tab_play:
+    html(ui.section("Playground", "Teach a network to draw a boundary",
+                    "Pick a shape, design the network and train it. The background shows what the network believes "
+                    "at every point; the white line is where it is unsure. Held-out points it never trains on keep it honest."))
     left, right = st.columns([1, 2.3], gap="large")
     with left:
         st.subheader("Data")
@@ -94,26 +83,29 @@ with tab_play:
         tr = st.session_state.p_tr
 
         with right:
-            b1, b2, b3, _ = st.columns([1.7, 1.1, 1, 1.2])
+            b1, b2, b3, stat_col = st.columns([1.15, 0.8, 0.8, 1.6])
             run = b1.button(f"▶  Train {epochs} epochs", type="primary", key="p_run")
             step = b2.button("+1 epoch", key="p_step")
             reset = b3.button("↺  Reset", key="p_reset")
             if reset:
                 st.session_state.p_tr = tr = Trainer(featurize(Xtr, feats), ytr, featurize(Xte, feats), yte, 2, cfg)
+            status_ph = stat_col.empty()
+            status_ph.markdown(ui.status(False, f"Ready · {tr.model.num_parameters()} parameters"), unsafe_allow_html=True)
             metrics = st.empty()
             pic, side = st.columns([1.05, 1])
+            pic.markdown(ui.legend(), unsafe_allow_html=True)
             boundary_ph = pic.empty()
             curve_ph = side.empty()
             info_ph = side.empty()
 
             def paint(final=False):
                 h = tr.history
-                with metrics.container():
-                    m = st.columns(4)
-                    m[0].metric("Epoch", tr.epochs)
-                    m[1].metric("Train loss", f"{h.train_loss[-1]:.4f}")
-                    m[2].metric("Test accuracy", f"{h.test_acc[-1] * 100:.1f}%")
-                    m[3].metric("Parameters", tr.model.num_parameters())
+                metrics.markdown(ui.cards([
+                    ("Epoch", tr.epochs),
+                    ("Train loss", f"{h.train_loss[-1]:.4f}"),
+                    ("Test accuracy", f"{h.test_acc[-1] * 100:.1f}%", True, h.test_acc[-1]),
+                    ("Train accuracy", f"{h.train_acc[-1] * 100:.1f}%", False, h.train_acc[-1]),
+                ]), unsafe_allow_html=True)
                 show(boundary_ph, viz.boundary(tr, feats, Xtr, ytr, Xte, yte, featurize))
                 if final or len(h.epoch) % 3 == 0:
                     show(curve_ph, viz.curves(h, stacked=True))
@@ -122,6 +114,7 @@ with tab_play:
                 n = epochs if run else 1
                 every = max(1, n // 16)                     # about 16 live frames per run
                 t0 = time.perf_counter()
+                status_ph.markdown(ui.status(True, f"Training · {n} epoch{'s' if n > 1 else ''}"), unsafe_allow_html=True)
                 for i in range(n):
                     tr.train_epoch()
                     if tr.diverged:
@@ -132,16 +125,17 @@ with tab_play:
                 if tr.history.epoch[-1] != tr.epochs:
                     tr.record()
                 st.session_state.p_last = (n, time.perf_counter() - t0)
+                status_ph.markdown(ui.status(False, f"Done · {n} epochs in {st.session_state.p_last[1]:.1f}s"), unsafe_allow_html=True)
             paint(final=True)
             if tr.diverged:
                 info_ph.error("The weights blew up (the learning rate is too high for this setup). Lower it and press Reset.")
             else:
-                note = "White-ringed dots: training data. Dark-centred dots: held-out test data the network never trains on. " \
-                       "The white line is where the network is 50/50."
-                if "p_last" in st.session_state:
-                    n, secs = st.session_state.p_last
-                    note += f" Last run: {n} epochs in {secs:.1f}s, including drawing."
-                info_ph.markdown(f'<p class="gl-note">{note}</p>', unsafe_allow_html=True)
+                gap = tr.history.train_acc[-1] - tr.history.test_acc[-1]
+                tip = ("The network does much better on its training points than on held-out ones: it is memorising. "
+                       "Try fewer neurons, more L2 or more noise." if gap > 0.08 else
+                       "Tip: turn on x₁² and x₂² for Circles and a network with no hidden layer can solve it." if tr.history.test_acc[-1] < 0.9
+                       else "Open “What each hidden neuron learned” to see how the boundary is built from simple pieces.")
+                info_ph.markdown(ui.note(tip), unsafe_allow_html=True)
 
             if n_layers:
                 with st.expander("What each hidden neuron learned", expanded=False):
@@ -158,10 +152,11 @@ with tab_play:
 # ======================================================================== digits
 with tab_digits:
     Xtr_d, ytr_d, Xte_d, yte_d = digits()
+    html(ui.section("Real data", "Read handwritten digits",
+                    f"{len(Xtr_d) + len(Xte_d):,} digits written by real people, 8×8 pixels each (UCI repository). "
+                    f"The network learns from {len(Xtr_d)} and is tested on {len(Xte_d)} it has never seen."))
     left, right = st.columns([1, 2.3], gap="large")
     with left:
-        st.markdown(f"**{len(Xtr_d) + len(Xte_d):,} handwritten digits**, 8×8 pixels, from the UCI repository. "
-                    f"{len(Xtr_d)} for training, {len(Xte_d)} held out for testing.")
         dh = st.select_slider("Hidden neurons", [0, 16, 32, 64, 128], value=64, key="d_hidden",
                               help="0 means no hidden layer: plain softmax (multinomial logistic) regression.")
         dact = st.selectbox("Activation", ["relu", "tanh", "gelu", "sigmoid"], key="d_act")
@@ -196,11 +191,12 @@ with tab_digits:
                 st.caption("Settings changed since this model was trained. Press Train to retrain.")
             pred = dtr.predict(Xte_d)
             acc = float((pred == yte_d).mean())
-            m = st.columns(4)
-            m[0].metric("Test accuracy", f"{acc * 100:.1f}%")
-            m[1].metric("Mistakes", f"{int((pred != yte_d).sum())} / {len(yte_d)}")
-            m[2].metric("Parameters", f"{dtr.model.num_parameters():,}")
-            m[3].metric("Training time", f"{st.session_state.get('d_time', 0):.1f}s")
+            html(ui.cards([
+                ("Test accuracy", f"{acc * 100:.1f}%", True, acc),
+                ("Mistakes", f"{int((pred != yte_d).sum())} / {len(yte_d)}"),
+                ("Parameters", f"{dtr.model.num_parameters():,}"),
+                ("Training time", f"{st.session_state.get('d_time', 0):.2f}s"),
+            ]))
             c1, c2 = st.columns([1, 1.25])
             with c1:
                 st.markdown("**Confusion matrix** (test set)")
@@ -229,14 +225,16 @@ with tab_digits:
 
 # ======================================================================== optimizer race
 with tab_race:
+    html(ui.section("Optimizers", "Four ways down a hill",
+                    "Training is a search for the lowest point of a loss surface. Start four optimizers at the same spot "
+                    "and compare the paths they take."))
     left, right = st.columns([1, 2.3], gap="large")
     with left:
         land = st.selectbox("Landscape", list(LANDSCAPES), key="r_land")
         chosen = st.multiselect("Optimizers", ["SGD", "Momentum", "RMSprop", "Adam"], default=["SGD", "Momentum", "RMSprop", "Adam"], key="r_opts")
         rlr = st.select_slider("Learning rate", [0.001, 0.003, 0.01, 0.02, 0.05, 0.1, 0.2], value=0.02, key="r_lr")
         steps = st.slider("Steps", 20, 500, 200, 20, key="r_steps")
-        st.markdown("""
-<p class="gl-note"><b>SGD</b> steps straight downhill. <b>Momentum</b> keeps a running velocity, so it speeds up along
+        st.markdown("""<p class="gl-note"><b>SGD</b> steps straight downhill. <b>Momentum</b> keeps a running velocity, so it speeds up along
 long valleys and can overshoot. <b>RMSprop</b> divides each step by a running size of recent gradients, so steep and
 flat directions move at similar speeds. <b>Adam</b> combines both ideas. Every gradient here comes from GradLab's own
 autograd engine.</p>""", unsafe_allow_html=True)
@@ -245,17 +243,19 @@ autograd engine.</p>""", unsafe_allow_html=True)
             res = race(land, chosen, rlr, steps)
             f, start, window, minimum = LANDSCAPES[land]
             st.pyplot(viz.race_plot(f, window, res, minimum), clear_figure=True)
-            rows = []
-            for name, (path, losses) in res.items():
-                rows.append({"optimizer": name, "final value": round(float(losses[-1]), 6) if len(losses) else None,
-                             "ended at": f"({path[-1][0]:.2f}, {path[-1][1]:.2f})", "steps run": len(losses)})
-            st.dataframe(rows, hide_index=True)
+            best = min(res, key=lambda k: res[k][1][-1] if len(res[k][1]) else float("inf"))
+            html(ui.cards([(f"{name}{'  ★' if name == best else ''}", f"{losses[-1]:.4g}" if len(losses) else "–", name == best)
+                           for name, (path, losses) in res.items()], cols=len(res)))
+            st.caption("Final value of the function for each optimizer (lower is better). ★ marks the lowest.")
         else:
             st.info("Pick at least one optimizer.")
         plt.close("all")
 
 # ======================================================================== under the hood
 with tab_hood:
+    html(ui.section("Under the hood", "Watch the chain rule work",
+                    "Every model in this app is trained by the same few hundred lines of autodiff. Here it runs on a "
+                    "single expression, so you can see every value and every gradient."))
     left, right = st.columns([1, 2.3], gap="large")
     EXPRS = {
         "L = tanh(a·b + c)": lambda a, b, c: (a * b + c).tanh(),
@@ -264,8 +264,6 @@ with tab_hood:
         "L = (a − b)² / (c² + 1)": lambda a, b, c: (a - b) ** 2 / (c ** 2 + 1),
     }
     with left:
-        st.markdown("Pick an expression and some inputs. GradLab builds the computation graph, runs it forward, "
-                    "then walks it backwards applying the chain rule to get every gradient.")
         expr = st.selectbox("Expression", list(EXPRS), key="h_expr")
         av = st.number_input("a", value=0.8, step=0.1, key="h_a")
         bv = st.number_input("b", value=-1.5, step=0.1, key="h_b")
@@ -301,6 +299,4 @@ for epoch in range(200):
     loss.backward()                          # reverse-mode autodiff
     opt.step()""", language="python")
 
-st.markdown('<p class="gl-note" style="margin-top:2rem">Built by Priyanshi Misra · '
-            '<a href="https://github.com/ps-devworks/gradlab" style="color:#a78bfa">source on GitHub</a></p>',
-            unsafe_allow_html=True)
+html(ui.footer())
